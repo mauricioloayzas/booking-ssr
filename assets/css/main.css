@@ -17,12 +17,23 @@
   --green-600: #16A34A;
   --red-50: #FEF2F2;
   --red-600: #DC2626;
+
+  /* Identidad de marca del negocio (perfil público) — estos 5 son los únicos que un
+     <style> inyectado por perfil (ver useProfileTheme.ts) necesita sobreescribir para
+     recolorear toda la página; todo lo demás (grises neutros, verde/rojo de estado)
+     se queda fijo para no perder legibilidad sin importar el color que elija el negocio. */
+  --brand-text: var(--gray-900);
+  --brand-button: var(--gray-900);
+  --brand-accent: var(--blue-500);
+  --brand-accent-deep: var(--blue-600);
+  --brand-accent-soft: var(--blue-50);
+  --brand-bg: var(--gray-50);
 }
 
 html, body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  color: var(--gray-900);
-  background: var(--gray-50);
+  color: var(--brand-text);
+  background: var(--brand-bg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -46,7 +57,7 @@ a { color: inherit; }
   font-weight: 800;
   font-size: 20px;
   text-decoration: none;
-  color: var(--gray-900);
+  color: var(--brand-text);
 }
 
 main { padding: 32px 0 64px; }
@@ -88,11 +99,11 @@ p { color: var(--gray-600); line-height: 1.5; }
   background: #fff;
   cursor: pointer;
   font-size: 15px;
-  color: var(--gray-900);
+  color: var(--brand-text);
   transition: border-color 0.15s, background 0.15s;
 }
-.option-btn:hover { border-color: var(--blue-500); background: var(--blue-50); }
-.option-btn.selected { border-color: var(--blue-600); background: var(--blue-50); font-weight: 600; }
+.option-btn:hover { border-color: var(--brand-accent); background: var(--brand-accent-soft); }
+.option-btn.selected { border-color: var(--brand-accent-deep); background: var(--brand-accent-soft); font-weight: 600; }
 .option-btn .sub { display: block; font-size: 13px; color: var(--gray-500); font-weight: 400; margin-top: 2px; }
 
 .payment-note {
@@ -115,8 +126,8 @@ p { color: var(--gray-600); line-height: 1.5; }
   font-size: 14px;
   text-align: center;
 }
-.slot-btn:hover { border-color: var(--blue-500); }
-.slot-btn.selected { border-color: var(--blue-600); background: var(--blue-50); font-weight: 600; }
+.slot-btn:hover { border-color: var(--brand-accent); }
+.slot-btn.selected { border-color: var(--brand-accent-deep); background: var(--brand-accent-soft); font-weight: 600; }
 
 .field { margin-bottom: 14px; }
 .field label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 4px; }
@@ -128,7 +139,7 @@ p { color: var(--gray-600); line-height: 1.5; }
   outline: none;
   background: #fff;
 }
-.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--blue-500); }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--brand-accent); }
 
 .btn {
   display: inline-flex;
@@ -143,9 +154,9 @@ p { color: var(--gray-600); line-height: 1.5; }
   cursor: pointer;
   text-decoration: none;
 }
-.btn-primary { background: var(--gray-900); color: #fff; width: 100%; }
+.btn-primary { background: var(--brand-button); color: #fff; width: 100%; }
 .btn-primary:disabled { background: var(--gray-400); cursor: not-allowed; }
-.btn-outline { background: #fff; border: 1px solid var(--gray-200); color: var(--gray-900); }
+.btn-outline { background: #fff; border: 1px solid var(--gray-200); color: var(--brand-text); }
 .btn-back { background: none; color: var(--gray-500); padding: 8px 0; font-size: 14px; }
 
 .state-container {
@@ -261,8 +272,8 @@ p { color: var(--gray-600); line-height: 1.5; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--blue-50);
-  color: var(--blue-600);
+  background: var(--brand-accent-soft);
+  color: var(--brand-accent-deep);
   font-weight: 700;
   font-size: 22px;
 }
@@ -278,7 +289,7 @@ p { color: var(--gray-600); line-height: 1.5; }
   font-size: 14px;
   background: #fff;
 }
-.search-input:focus { border-color: var(--blue-500); }
+.search-input:focus { border-color: var(--brand-accent); }
 
 .tag-list {
   display: flex;
@@ -297,8 +308,8 @@ p { color: var(--gray-600); line-height: 1.5; }
   cursor: pointer;
 }
 .tag-btn.selected {
-  background: var(--blue-500);
-  border-color: var(--blue-500);
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
   color: #fff;
 }
 
@@ -416,7 +427,7 @@ p { color: var(--gray-600); line-height: 1.5; }
 .link-btn {
   background: none;
   border: none;
-  color: var(--blue-500);
+  color: var(--brand-accent);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -470,10 +481,10 @@ p { color: var(--gray-600); line-height: 1.5; }
   font-size: 13px;
   cursor: pointer;
 }
-.calendar-day:hover:not(:disabled) { background: var(--blue-50); }
+.calendar-day:hover:not(:disabled) { background: var(--brand-accent-soft); }
 .calendar-day.empty { background: transparent; cursor: default; }
 .calendar-day.disabled { color: var(--gray-400); cursor: not-allowed; }
-.calendar-day.selected { background: var(--blue-500); color: #fff; font-weight: 700; }
+.calendar-day.selected { background: var(--brand-accent); color: #fff; font-weight: 700; }
 .slots-panel { min-height: 60px; }
 .hint { font-size: 13px; color: var(--gray-500); }
 

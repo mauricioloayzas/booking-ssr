@@ -17,6 +17,8 @@ if (!profile.value) {
   throw createError({ statusCode: 404, statusMessage: 'No encontramos este negocio' })
 }
 
+useProfileTheme(profile.value)
+
 const canonicalUrl = `${config.public.siteUrl}/agendar/${slug}`
 
 useSeoMeta({

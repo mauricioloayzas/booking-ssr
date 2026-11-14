@@ -15,6 +15,8 @@ if (!profile.value) {
   throw createError({ statusCode: 404, statusMessage: 'No encontramos este negocio' })
 }
 
+useProfileTheme(profile.value)
+
 const { data: profesionalesRes } = await useAsyncData(`perfil-profesionales-${profile.value.id}`, () =>
   booking.getProfesionales(profile.value!.id).catch(() => null)
 )

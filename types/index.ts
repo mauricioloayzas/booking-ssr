@@ -12,6 +12,9 @@ export interface PublicProfile {
   logo_url?: string | null
   banner_url?: string | null
   telefono_contacto?: string | null
+  color_texto?: string | null
+  color_boton?: string | null
+  color_fondo?: string | null
 }
 
 export interface PublicCategoriaServicio {
