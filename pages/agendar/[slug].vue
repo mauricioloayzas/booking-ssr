@@ -397,7 +397,7 @@ const gatewayLabels: Record<string, string> = {
   bank: 'Transferencia bancaria',
   payphone: 'Tarjeta (Payphone)',
   payphone_split: 'Tarjeta (Payphone)',
-  effective: 'Efectivo en el local',
+  effective: 'Pago en el local',
 }
 
 // Un negocio puede tener más de una cuenta bancaria — todas caían acá con la misma

@@ -329,7 +329,7 @@ const gatewayLabels: Record<string, string> = {
   bank: 'Transferencia bancaria',
   payphone: 'Tarjeta (Payphone)',
   payphone_split: 'Tarjeta (Payphone)',
-  effective: 'Efectivo en el local',
+  effective: 'Pago en el local',
 }
 const TIPO_CUENTA_LABELS: Record<string, string> = { ahorros: 'Ahorros', corriente: 'Corriente' }
 
