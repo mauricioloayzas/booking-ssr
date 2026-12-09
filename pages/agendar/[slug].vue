@@ -116,6 +116,7 @@ const comprobanteMimeType = ref('')
 const comprobanteFileName = ref('')
 
 const serviciosDelProfesionalIds = ref<string[]>([])
+const recargosPorServicio = ref<Record<string, number | null>>({})
 const establecimientosDelProfesionalIds = ref<string[]>([])
 const loadingProfesionalDetail = ref(false)
 
@@ -132,6 +133,8 @@ const serviciosOptions = computed(() =>
     .filter(s => s.categoria_servicio_id === categoriaId.value)
 )
 const servicioSeleccionado = computed(() => serviciosOptions.value.find(s => s.id === servicioId.value) ?? null)
+// Precio real con el profesional elegido — ver nota equivalente en BookingModal.vue.
+const precioServicio = computed(() => precioConRecargoProfesional(servicioSeleccionado.value?.sale_price ?? 0, recargosPorServicio.value[servicioId.value] ?? null))
 const establecimientosOptions = computed(() =>
   (bootstrap.value?.establecimientos ?? []).filter(w => establecimientosDelProfesionalIds.value.includes(w.id))
 )
@@ -159,9 +162,11 @@ async function seleccionarProfesional(id: string) {
       booking.getEstablecimientosDelProfesional(profile.value!.id, id),
     ])
     serviciosDelProfesionalIds.value = (servs.data ?? []).map(s => s.servicio_id)
+    recargosPorServicio.value = Object.fromEntries((servs.data ?? []).map(s => [s.servicio_id, s.recargo_porcentaje]))
     establecimientosDelProfesionalIds.value = (estabs.data ?? []).map(e => e.warehouse_id)
   } catch {
     serviciosDelProfesionalIds.value = []
+    recargosPorServicio.value = {}
     establecimientosDelProfesionalIds.value = []
   } finally {
     loadingProfesionalDetail.value = false
@@ -420,7 +425,7 @@ function paymentOptionSub(pm: PublicPaymentMethod): string | null {
 // ver el cobro. Gross-up exacto (no suma simple del %), igual que PayphoneChargeResolver::
 // aplicarRecargo en el backend — así el negocio recibe el 100% del precio original neto.
 function montoConRecargo(pm: PublicPaymentMethod): number {
-  const base = servicioSeleccionado.value?.sale_price ?? 0
+  const base = precioServicio.value
   if (!pm.recargo_habilitado || !pm.recargo_porcentaje) return base
   return base / (1 - pm.recargo_porcentaje / 100)
 }
@@ -477,7 +482,7 @@ async function pagarConPayphone(pm: PublicPaymentMethod) {
     const recaptchaToken = await getToken('preparar_pago_publico')
     const returnUrl = `${window.location.origin}${window.location.pathname}?pago=ok`
     const res = await booking.prepararPago(profile.value!.id, pm.id, {
-      amount: servicioSeleccionado.value.sale_price,
+      amount: precioServicio.value,
       reference_id: citaId.value,
       url_return_reference: returnUrl,
       recaptchaToken,
@@ -502,7 +507,7 @@ async function generarDatosBancarios() {
   try {
     const recaptchaToken = await getToken('preparar_pago_publico')
     const res = await booking.prepararPago(profile.value!.id, metodoSeleccionado.value.id, {
-      amount: servicioSeleccionado.value.sale_price,
+      amount: precioServicio.value,
       reference_id: citaId.value,
       recaptchaToken,
     })
@@ -628,7 +633,7 @@ function volver() {
           >
             {{ s.name }}
             <span class="sub">
-              ${{ s.sale_price.toFixed(2) }}<template v-if="s.duracion_minutos"> · {{ s.duracion_minutos }} min</template>
+              ${{ precioConRecargoProfesional(s.sale_price, recargosPorServicio[s.id]).toFixed(2) }}<template v-if="s.duracion_minutos"> · {{ s.duracion_minutos }} min</template>
             </span>
           </button>
         </div>
@@ -825,7 +830,7 @@ function volver() {
               <div class="summary-row"><span class="label">Número de cuenta</span><span class="value">{{ bankTransaction.configuration_data?.numero_cuenta }}</span></div>
               <div class="summary-row"><span class="label">Titular</span><span class="value">{{ bankTransaction.configuration_data?.titular }}</span></div>
               <div class="summary-row"><span class="label">Identificación</span><span class="value">{{ bankTransaction.configuration_data?.identificacion }}</span></div>
-              <div v-if="servicioSeleccionado" class="summary-row"><span class="label">Monto a transferir</span><span class="value">${{ servicioSeleccionado.sale_price.toFixed(2) }}</span></div>
+              <div v-if="servicioSeleccionado" class="summary-row"><span class="label">Monto a transferir</span><span class="value">${{ precioServicio.toFixed(2) }}</span></div>
 
               <div class="field" style="margin-top: 14px;">
                 <label for="comprobante">Sube tu comprobante de transferencia</label>

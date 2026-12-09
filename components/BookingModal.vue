@@ -19,6 +19,7 @@ const step = ref<Step>('calendario')
 
 const loadingInicial = ref(true)
 const profesionalesDelServicioIds = ref<string[]>([])
+const recargosPorProfesional = ref<Record<string, number | null>>({})
 const profesionalesCompletos = ref<PublicProfesional[]>([])
 const establecimientosCompletos = ref<PublicEstablecimiento[]>([])
 
@@ -31,6 +32,10 @@ const profesionalesDisponibles = computed(() =>
   profesionalesCompletos.value.filter(p => profesionalesDelServicioIds.value.includes(p.id))
 )
 const profesionalElegido = computed(() => profesionalesCompletos.value.find(p => p.id === profesionalId.value) ?? null)
+// Precio real del servicio con el profesional elegido — si ese profesional tiene recargo
+// configurado, es el precio que se muestra, se cobra (Payphone/transferencia) y el que
+// termina en la factura (ver PrecioServicioResolver en professionalis/backend).
+const precioServicio = computed(() => precioConRecargoProfesional(props.servicio.sale_price, recargosPorProfesional.value[profesionalId.value] ?? null))
 const establecimientosOptions = computed(() =>
   establecimientosCompletos.value.filter(w => establecimientosDelProfesionalIds.value.includes(w.id))
 )
@@ -63,6 +68,7 @@ onMounted(async () => {
       booking.getEstablecimientos(props.profile.id),
     ])
     profesionalesDelServicioIds.value = (porServicio.data ?? []).map(p => p.profesional_id)
+    recargosPorProfesional.value = Object.fromEntries((porServicio.data ?? []).map(p => [p.profesional_id, p.recargo_porcentaje]))
     profesionalesCompletos.value = profs.data ?? []
     establecimientosCompletos.value = estabs.data ?? []
 
@@ -341,7 +347,7 @@ function paymentOptionSub(pm: PublicPaymentMethod): string | null {
 }
 
 function montoConRecargo(pm: PublicPaymentMethod): number {
-  const base = props.servicio.sale_price
+  const base = precioServicio.value
   if (!pm.recargo_habilitado || !pm.recargo_porcentaje) return base
   return base / (1 - pm.recargo_porcentaje / 100)
 }
@@ -388,7 +394,7 @@ async function pagarConPayphone(_pm: PublicPaymentMethod) {
     const recaptchaToken = await getToken('preparar_pago_publico')
     const returnUrl = `${window.location.origin}${window.location.pathname}?pago=ok`
     const res = await booking.prepararPago(props.profile.id, metodoSeleccionado.value!.id, {
-      amount: props.servicio.sale_price,
+      amount: precioServicio.value,
       reference_id: citaId.value,
       url_return_reference: returnUrl,
       recaptchaToken,
@@ -413,7 +419,7 @@ async function generarDatosBancarios() {
   try {
     const recaptchaToken = await getToken('preparar_pago_publico')
     const res = await booking.prepararPago(props.profile.id, metodoSeleccionado.value.id, {
-      amount: props.servicio.sale_price,
+      amount: precioServicio.value,
       reference_id: citaId.value,
       recaptchaToken,
     })
@@ -461,7 +467,7 @@ async function handleSubirComprobante() {
       <template v-if="step === 'calendario'">
         <h2 class="modal-title">{{ servicio.name }}</h2>
         <p class="modal-sub">
-          ${{ servicio.sale_price.toFixed(2) }}<template v-if="servicio.duracion_minutos"> · {{ servicio.duracion_minutos }} min</template>
+          ${{ precioServicio.toFixed(2) }}<template v-if="servicio.duracion_minutos"> · {{ servicio.duracion_minutos }} min</template>
         </p>
 
         <div v-if="loadingInicial" class="state-container"><p>Cargando…</p></div>
@@ -476,6 +482,7 @@ async function handleSubirComprobante() {
             <div class="option-list">
               <button v-for="p in profesionalesDisponibles" :key="p.id" class="option-btn" type="button" @click="elegirProfesional(p.id)">
                 {{ p.nombre }}
+                <template v-if="recargosPorProfesional[p.id]"> — ${{ precioConRecargoProfesional(servicio.sale_price, recargosPorProfesional[p.id]).toFixed(2) }}</template>
               </button>
             </div>
           </template>
@@ -552,7 +559,7 @@ async function handleSubirComprobante() {
           <div class="summary-col card">
             <div class="summary-row"><span class="label">Servicio</span><span class="value">{{ servicio.name }}</span></div>
             <div v-if="servicio.duracion_minutos" class="summary-row"><span class="label">Duración</span><span class="value">{{ servicio.duracion_minutos }} min</span></div>
-            <div class="summary-row"><span class="label">Precio</span><span class="value">${{ servicio.sale_price.toFixed(2) }}</span></div>
+            <div class="summary-row"><span class="label">Precio</span><span class="value">${{ precioServicio.toFixed(2) }}</span></div>
             <div class="summary-row"><span class="label">Con</span><span class="value">{{ profesionalElegido?.nombre }}</span></div>
             <div class="summary-row"><span class="label">Día</span><span class="value">{{ fechaLegible(fecha) }}</span></div>
             <div class="summary-row"><span class="label">Hora</span><span class="value">{{ horaInicio }} - {{ horaFin }}</span></div>
@@ -676,7 +683,7 @@ async function handleSubirComprobante() {
               <div class="summary-row"><span class="label">Tipo de cuenta</span><span class="value">{{ bankTransaction.configuration_data?.tipo_cuenta }}</span></div>
               <div class="summary-row"><span class="label">Número de cuenta</span><span class="value">{{ bankTransaction.configuration_data?.numero_cuenta }}</span></div>
               <div class="summary-row"><span class="label">Titular</span><span class="value">{{ bankTransaction.configuration_data?.titular }}</span></div>
-              <div class="summary-row"><span class="label">Monto a transferir</span><span class="value">${{ servicio.sale_price.toFixed(2) }}</span></div>
+              <div class="summary-row"><span class="label">Monto a transferir</span><span class="value">${{ precioServicio.toFixed(2) }}</span></div>
 
               <div class="field" style="margin-top: 14px;">
                 <label for="modal-comprobante">Sube tu comprobante de transferencia</label>

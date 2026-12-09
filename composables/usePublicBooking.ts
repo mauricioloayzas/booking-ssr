@@ -40,10 +40,10 @@ export function usePublicBooking() {
       professionalis.get<PublicProfesional[]>(`/public/profiles/${profileId}/profesionales`),
 
     getServiciosDelProfesional: (profileId: string, profesionalId: string) =>
-      professionalis.get<{ servicio_id: string }[]>(`/public/profiles/${profileId}/profesionales/${profesionalId}/servicios`),
+      professionalis.get<{ servicio_id: string, recargo_porcentaje: number | null }[]>(`/public/profiles/${profileId}/profesionales/${profesionalId}/servicios`),
 
     getProfesionalesDelServicio: (profileId: string, servicioId: string) =>
-      professionalis.get<{ profesional_id: string }[]>(`/public/profiles/${profileId}/servicios/${servicioId}/profesionales`),
+      professionalis.get<{ profesional_id: string, recargo_porcentaje: number | null }[]>(`/public/profiles/${profileId}/servicios/${servicioId}/profesionales`),
 
     getEstablecimientosDelProfesional: (profileId: string, profesionalId: string) =>
       professionalis.get<{ warehouse_id: string }[]>(`/public/profiles/${profileId}/profesionales/${profesionalId}/establecimientos`),

@@ -31,9 +31,14 @@ const { data: staffRes } = await useAsyncData(`staff-detalle-${profile.value.id}
     categorias: cats.data ?? [],
     servicios: servs.data ?? [],
     servicioIds: (serviciosDelProf.data ?? []).map(s => s.servicio_id),
+    recargosPorServicio: Object.fromEntries((serviciosDelProf.data ?? []).map(s => [s.servicio_id, s.recargo_porcentaje])),
     horarios: horarios.data ?? [],
   }
 }).catch(() => null)
+
+function precioServicio(servicioId: string, base: number): number {
+  return precioConRecargoProfesional(base, staffRes.value?.recargosPorServicio?.[servicioId])
+}
 
 const profesional = computed(() => staffRes.value?.profesional ?? null)
 
@@ -159,7 +164,7 @@ const volviendoDePayphone = route.query.pago === 'ok'
             <p class="service-name">{{ s.name }}</p>
             <p v-if="s.description" class="service-desc">{{ s.description }}</p>
             <p class="service-sub">
-              ${{ s.sale_price.toFixed(2) }}<template v-if="s.duracion_minutos"> · {{ s.duracion_minutos }} min</template>
+              ${{ precioServicio(s.id, s.sale_price).toFixed(2) }}<template v-if="s.duracion_minutos"> · {{ s.duracion_minutos }} min</template>
             </p>
           </div>
           <button type="button" class="btn btn-outline service-btn" @click="modalServicio = s">
