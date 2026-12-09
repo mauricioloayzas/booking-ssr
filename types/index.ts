@@ -37,6 +37,11 @@ export interface PublicServicio {
   sale_price: number
   duracion_minutos: number | null
   categoria_servicio_id: string | null
+  image_principal?: string | null
+  image_2?: string | null
+  image_3?: string | null
+  image_4?: string | null
+  video_url?: string | null
 }
 
 export interface PublicHorario {

@@ -160,13 +160,16 @@ const volviendoDePayphone = route.query.pago === 'ok'
       </div>
       <div v-else class="service-grid">
         <div v-for="s in serviciosFiltrados" :key="s.id" class="service-card">
-          <div class="service-info">
-            <p class="service-name">{{ s.name }}</p>
-            <p v-if="s.description" class="service-desc">{{ s.description }}</p>
-            <p class="service-sub">
-              ${{ precioServicio(s.id, s.sale_price).toFixed(2) }}<template v-if="s.duracion_minutos"> · {{ s.duracion_minutos }} min</template>
-            </p>
-          </div>
+          <NuxtLink :to="`/${slug}/servicio/${s.id}`" class="service-link">
+            <img v-if="s.image_principal" :src="s.image_principal" :alt="s.name" class="service-thumb">
+            <div class="service-info">
+              <p class="service-name">{{ s.name }}</p>
+              <p v-if="s.description" class="service-desc">{{ s.description }}</p>
+              <p class="service-sub">
+                ${{ precioServicio(s.id, s.sale_price).toFixed(2) }}<template v-if="s.duracion_minutos"> · {{ s.duracion_minutos }} min</template>
+              </p>
+            </div>
+          </NuxtLink>
           <button type="button" class="btn btn-outline service-btn" @click="modalServicio = s">
             Agendar
           </button>
